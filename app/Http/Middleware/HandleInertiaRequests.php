@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\StoreSetting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +43,11 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'store' => fn () => StoreSetting::getStoreConfig(),
+            'currency' => fn () => StoreSetting::getCurrencyConfig(),
+            'flash' => [
+                'qris_payment' => fn () => $request->session()->get('qris_payment'),
+            ],
         ];
     }
 }
