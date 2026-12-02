@@ -1,4 +1,3 @@
-````markdown
 # Point of Sales (POS) — Laravel, Inertia & React
 
 Aplikasi **Point of Sales (POS)** modern berbasis web yang dibangun menggunakan **Laravel 13**, **Inertia.js**, **React (TypeScript)**, dan **PostgreSQL**. Dirancang untuk operasional kasir yang cepat dan responsif, dilengkapi dukungan **QRIS Dinamis (DANA Bisnis)** dengan kalkulasi CRC-16 otomatis, konversi multi-mata uang real-time, manajemen inventaris, serta keamanan akun berbasis 2FA dan Passkeys.
@@ -178,7 +177,5 @@ Akses aplikasi melalui browser di `http://localhost:8000`.
 ## 📄 Lisensi
 
 Proyek ini dirilis di bawah lisensi [MIT](https://www.google.com/search?q=LICENSE).
-
-```
 
 ```
