@@ -1,58 +1,81 @@
-import { Form } from '@inertiajs/react';
-import { useRef } from 'react';
-import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
+import { useId, useRef } from "react";
+import { Form } from "@inertiajs/react";
+import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
+
+import ProfileController from "@/actions/App/Http/Controllers/Settings/ProfileController";
+import InputError from "@/components/input-error";
+import PasswordInput from "@/components/password-input";
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogClose,
     DialogContent,
     DialogDescription,
     DialogFooter,
+    DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 export default function DeleteUser() {
+    const uid = useId();
     const passwordInput = useRef<HTMLInputElement>(null);
 
     return (
-        <div className="space-y-6">
-            <Heading
-                variant="small"
-                title="Delete account"
-                description="Delete your account and all of its resources"
-            />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-                    <p className="font-medium">Warning</p>
-                    <p className="text-sm">
-                        Please proceed with caution, this cannot be undone.
+        <div className="space-y-4">
+            {/* Header Section */}
+            <div className="flex items-start gap-3 border-b border-border pb-4">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-[8px] border border-destructive/30 bg-destructive/10 text-destructive">
+                    <Trash2 className="size-4" />
+                </div>
+                <div className="space-y-0.5">
+                    <h2 className="text-base font-semibold text-foreground">
+                        Delete Account
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                        Permanently remove your account if it has no linked
+                        sales transactions.
+                    </p>
+                </div>
+            </div>
+
+            {/* Warning Box */}
+            <div className="flex flex-col justify-between gap-4 rounded-[8px] border border-destructive/30 bg-destructive/10 p-4 sm:flex-row sm:items-center">
+                <div className="space-y-1">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-destructive">
+                        <AlertTriangle className="size-3.5 shrink-0" />
+                        Danger Zone
+                    </p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                        Once deleted, your account cannot be recovered. Accounts
+                        with existing POS sales history cannot be deleted.
                     </p>
                 </div>
 
                 <Dialog>
                     <DialogTrigger asChild>
                         <Button
+                            type="button"
                             variant="destructive"
                             data-test="delete-user-button"
+                            className="min-h-9 shrink-0 rounded-[8px] px-4 text-xs font-semibold"
                         >
-                            Delete account
+                            Delete Account
                         </Button>
                     </DialogTrigger>
-                    <DialogContent>
-                        <DialogTitle>
-                            Are you sure you want to delete your account?
-                        </DialogTitle>
-                        <DialogDescription>
-                            Once your account is deleted, all of its resources
-                            and data will also be permanently deleted. Please
-                            enter your password to confirm you would like to
-                            permanently delete your account.
-                        </DialogDescription>
+
+                    <DialogContent className="rounded-[12px] border-border bg-card sm:max-w-md">
+                        <DialogHeader>
+                            <DialogTitle className="text-base font-semibold text-foreground">
+                                Are you sure you want to delete your account?
+                            </DialogTitle>
+                            <DialogDescription className="text-xs leading-relaxed text-muted-foreground">
+                                Please enter your current password to confirm.
+                                If this account is still linked to any sales
+                                records, deletion will be blocked automatically.
+                            </DialogDescription>
+                        </DialogHeader>
 
                         <Form
                             {...ProfileController.destroy.form()}
@@ -61,52 +84,71 @@ export default function DeleteUser() {
                             }}
                             onError={() => passwordInput.current?.focus()}
                             resetOnSuccess
-                            className="space-y-6"
+                            className="space-y-4"
                         >
                             {({ resetAndClearErrors, processing, errors }) => (
                                 <>
-                                    <div className="grid gap-2">
-                                        <Label
-                                            htmlFor="password"
-                                            className="sr-only"
+                                    {/* Alert Banner saat ditolak karena relasi atau password salah */}
+                                    {errors.password && (
+                                        <div
+                                            role="alert"
+                                            className="flex items-start gap-2.5 rounded-[8px] border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
                                         >
-                                            Password
+                                            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                                            <span className="leading-relaxed font-medium">
+                                                {errors.password}
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    <div className="space-y-1.5">
+                                        <Label
+                                            htmlFor={`${uid}-delete-password`}
+                                            className="text-xs font-medium text-foreground"
+                                        >
+                                            Confirm Password
                                         </Label>
 
                                         <PasswordInput
-                                            id="password"
+                                            id={`${uid}-delete-password`}
                                             name="password"
                                             ref={passwordInput}
-                                            placeholder="Password"
+                                            placeholder="Enter your password"
                                             autoComplete="current-password"
+                                            className="h-9 rounded-[8px] bg-background"
                                         />
 
                                         <InputError message={errors.password} />
                                     </div>
 
-                                    <DialogFooter className="gap-2">
+                                    <DialogFooter className="gap-2 border-t border-border pt-3">
                                         <DialogClose asChild>
                                             <Button
-                                                variant="secondary"
+                                                type="button"
+                                                variant="outline"
                                                 onClick={() =>
                                                     resetAndClearErrors()
                                                 }
+                                                disabled={processing}
+                                                className="min-h-9 rounded-[8px] text-xs font-medium"
                                             >
                                                 Cancel
                                             </Button>
                                         </DialogClose>
 
                                         <Button
+                                            type="submit"
                                             variant="destructive"
                                             disabled={processing}
-                                            asChild
+                                            data-test="confirm-delete-user-button"
+                                            className="min-h-9 rounded-[8px] px-4 text-xs font-semibold"
                                         >
-                                            <button
-                                                type="submit"
-                                                data-test="confirm-delete-user-button"
-                                            >
-                                                Delete account
-                                            </button>
+                                            {processing && (
+                                                <Loader2 className="mr-2 size-3.5 animate-spin" />
+                                            )}
+                                            {processing
+                                                ? "Checking..."
+                                                : "Confirm Delete"}
                                         </Button>
                                     </DialogFooter>
                                 </>

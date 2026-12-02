@@ -5,24 +5,65 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Laravel\Fortify\Features;
 
 class ProfileController extends Controller
 {
     /**
-     * Show the user's profile settings page.
+     * Show the user's unified account settings page.
      */
-    public function edit(Request $request): Response
+    public function edit(TwoFactorAuthenticationRequest $request): Response
     {
-        return Inertia::render('settings/profile', [
-            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+        $user = $request->user();
+        $canManageTwoFactor = Features::canManageTwoFactorAuthentication();
+        $canManagePasskeys = Features::canManagePasskeys();
+
+        $props = [
+            'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
-        ]);
+            'canManageTwoFactor' => $canManageTwoFactor,
+            'twoFactorEnabled' => false,
+            'requiresConfirmation' => false,
+            'canManagePasskeys' => $canManagePasskeys,
+            'passkeys' => $canManagePasskeys
+                ? $user
+                    ->passkeys()
+                    ->select(['id', 'name', 'credential', 'created_at', 'last_used_at'])
+                    ->latest()
+                    ->get()
+                    ->map(fn ($passkey) => [
+                        'id' => $passkey->id,
+                        'name' => $passkey->name,
+                        'authenticator' => $passkey->authenticator,
+                        'created_at_diff' => $passkey->created_at->diffForHumans(),
+                        'last_used_at_diff' => $passkey->last_used_at?->diffForHumans(),
+                    ])
+                    ->values()
+                    ->all()
+                : [],
+            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+        ];
+
+        if ($canManageTwoFactor) {
+            $request->ensureStateIsValid();
+
+            $props['twoFactorEnabled'] = $user->hasEnabledTwoFactorAuthentication();
+            $props['requiresConfirmation'] = Features::optionEnabled(
+                Features::twoFactorAuthentication(),
+                'confirm',
+            );
+        }
+
+        return Inertia::render('settings/profile', $props);
     }
 
     /**
@@ -49,10 +90,43 @@ class ProfileController extends Controller
     public function destroy(ProfileDeleteRequest $request): RedirectResponse
     {
         $user = $request->user();
+        $salesCount = $user->sales()->count();
 
-        Auth::logout();
+        if ($salesCount > 0) {
+            $message = "Akun tidak dapat dihapus karena masih memiliki {$salesCount} data transaksi penjualan terkait.";
 
-        $user->delete();
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => $message,
+            ]);
+
+            throw ValidationException::withMessages([
+                'password' => $message,
+            ]);
+        }
+
+        try {
+            Auth::logout();
+
+            $user->delete();
+        } catch (QueryException $e) {
+            if ($e->getCode() === '23503') {
+                Auth::login($user);
+
+                $message = 'Akun tidak dapat dihapus karena masih memiliki relasi data di sistem.';
+
+                Inertia::flash('toast', [
+                    'type' => 'error',
+                    'message' => $message,
+                ]);
+
+                throw ValidationException::withMessages([
+                    'password' => $message,
+                ]);
+            }
+
+            throw $e;
+        }
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
