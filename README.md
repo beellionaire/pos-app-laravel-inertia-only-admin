@@ -71,7 +71,7 @@ Pastikan lingkungan pengembangan lokal Anda telah terpasang:
     git clone [https://github.com/username/point-of-sales-laravel-inertia.git](https://github.com/username/point-of-sales-laravel-inertia.git)
     cd point-of-sales-laravel-inertia
     ```
-````
+
 
 2. **Instal dependensi PHP dan JavaScript**
 
