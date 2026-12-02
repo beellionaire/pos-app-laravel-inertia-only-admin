@@ -75,65 +75,65 @@ Pastikan lingkungan pengembangan lokal Anda telah terpasang:
 
 2. **Instal dependensi PHP dan JavaScript**
 
-```bash
-composer install
-npm install
+    ```bash
+    composer install
+    npm install
 
-```
+    ```
 
 3. **Salin file konfigurasi `.env` dan generate application key**
 
-```bash
-cp .env.example .env
-php artisan key:generate
+    ```bash
+    cp .env.example .env
+    php artisan key:generate
 
-```
+    ```
 
 4. **Konfigurasi database PostgreSQL dan URL aplikasi di `.env**`Pastikan`APP_URL` sama persis dengan domain yang diakses di browser agar fitur WebAuthn Passkeys berjalan normal:
 
-```env
-APP_NAME="POS System"
-APP_URL=http://localhost:8000
+    ```env
+    APP_NAME="POS System"
+    APP_URL=http://localhost:8000
 
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=db_pos_laravel_inertia
-DB_USERNAME=postgres
-DB_PASSWORD=your_password
+    DB_CONNECTION=pgsql
+    DB_HOST=127.0.0.1
+    DB_PORT=5432
+    DB_DATABASE=db_pos_laravel_inertia
+    DB_USERNAME=postgres
+    DB_PASSWORD=your_password
 
-```
+    ```
 
 5. **Jalankan migrasi database & buat symbolic link storage**
 
-```bash
-php artisan migrate
-php artisan storage:link
+    ```bash
+    php artisan migrate
+    php artisan storage:link
 
-```
+    ```
 
 6. **Periksa konfigurasi `php.ini` (Khusus Windows / Laravel Herd)**
    Pastikan direktori sementara upload dapat ditulis dan batas ukuran file mencukupi untuk upload foto produk:
 
-```ini
-file_uploads = On
-upload_tmp_dir = "C:/Users/<USER_ANDA>/AppData/Local/Temp"
-upload_max_filesize = 10M
-post_max_size = 12M
+    ```ini
+    file_uploads = On
+    upload_tmp_dir = "C:/Users/<USER_ANDA>/AppData/Local/Temp"
+    upload_max_filesize = 10M
+    post_max_size = 12M
 
-```
+    ```
 
 7. **Jalankan server pengembangan**
    Buka dua terminal terpisah untuk menjalankan backend Laravel dan bundler Vite:
 
-```bash
-# Terminal 1
-php artisan serve
+    ```bash
+    # Terminal 1
+    php artisan serve
 
-# Terminal 2
-npm run dev
+    # Terminal 2
+    npm run dev
 
-```
+    ```
 
 Akses aplikasi melalui browser di `http://localhost:8000`.
 
